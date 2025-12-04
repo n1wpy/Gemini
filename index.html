@@ -1,0 +1,2020 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gemini Web</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --gemini-blue: #1a73e8;
+            --gemini-blue-light: #4285f4;
+            --gemini-dark: #202124;
+            --gemini-dark-light: #303134;
+            --gemini-gray: #5f6368;
+            --gemini-gray-light: #e8eaed;
+            --gemini-white: #ffffff;
+            --gemini-green: #0d9d58;
+            --gemini-yellow: #f9ab00;
+            --gemini-red: #ea4335;
+            --gemini-purple: #8a2be2;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Google Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--gemini-dark);
+            color: var(--gemini-gray-light);
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Эффект градиентного фона */
+        .gradient-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(26, 115, 232, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(13, 157, 88, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(138, 43, 226, 0.1) 0%, transparent 50%);
+            z-index: -1;
+        }
+
+        /* Основной контейнер */
+        .gemini-container {
+            display: flex;
+            height: 100vh;
+            max-width: 1600px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        /* Боковая панель */
+        .sidebar {
+            width: 280px;
+            background: rgba(32, 33, 36, 0.98);
+            border-right: 1px solid var(--gemini-dark-light);
+            display: flex;
+            flex-direction: column;
+            backdrop-filter: blur(10px);
+            position: relative;
+            z-index: 10;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar.collapsed {
+            transform: translateX(-280px);
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid var(--gemini-dark-light);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--gemini-blue) 0%, var(--gemini-green) 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .logo-text {
+            font-size: 20px;
+            font-weight: 500;
+            background: linear-gradient(135deg, var(--gemini-blue) 0%, var(--gemini-green) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .sidebar-content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .new-chat-btn {
+            width: 100%;
+            padding: 12px;
+            background: var(--gemini-blue);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 20px;
+            transition: all 0.2s;
+        }
+
+        .new-chat-btn:hover {
+            background: var(--gemini-blue-light);
+            transform: translateY(-1px);
+        }
+
+        .new-chat-btn:active {
+            transform: translateY(0);
+        }
+
+        .api-section {
+            background: rgba(48, 49, 52, 0.7);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border: 1px solid var(--gemini-dark-light);
+        }
+
+        .api-section h3 {
+            font-size: 14px;
+            margin-bottom: 10px;
+            color: var(--gemini-gray-light);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .api-input {
+            width: 100%;
+            padding: 10px 12px;
+            background: rgba(32, 33, 36, 0.9);
+            border: 1px solid var(--gemini-dark-light);
+            border-radius: 8px;
+            color: var(--gemini-gray-light);
+            font-size: 13px;
+            margin-bottom: 10px;
+            transition: all 0.2s;
+        }
+
+        .api-input:focus {
+            outline: none;
+            border-color: var(--gemini-blue);
+            box-shadow: 0 0 0 2px rgba(66, 133, 244, 0.2);
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--gemini-blue);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--gemini-blue-light);
+        }
+
+        .btn-secondary {
+            background: var(--gemini-dark-light);
+            color: var(--gemini-gray-light);
+        }
+
+        .btn-secondary:hover {
+            background: var(--gemini-gray);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--gemini-red);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #d32f2f;
+        }
+
+        .history-section {
+            flex: 1;
+        }
+
+        .history-section h3 {
+            font-size: 14px;
+            margin-bottom: 15px;
+            color: var(--gemini-gray);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .history-item {
+            padding: 10px 12px;
+            background: rgba(48, 49, 52, 0.4);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+            font-size: 13px;
+            position: relative;
+        }
+
+        .history-item:hover {
+            background: rgba(66, 133, 244, 0.15);
+            border-color: var(--gemini-blue);
+        }
+
+        .history-item.active {
+            background: rgba(66, 133, 244, 0.2);
+            border-color: var(--gemini-blue);
+        }
+
+        .history-item-delete {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            opacity: 0;
+            transition: opacity 0.2s;
+            background: none;
+            border: none;
+            color: var(--gemini-gray);
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 4px;
+        }
+
+        .history-item:hover .history-item-delete {
+            opacity: 1;
+        }
+
+        .history-item-delete:hover {
+            color: var(--gemini-red);
+            background: rgba(234, 67, 53, 0.1);
+        }
+
+        /* Основная область чата */
+        .chat-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Панель модели */
+        .model-bar {
+            padding: 12px 24px;
+            background: rgba(32, 33, 36, 0.95);
+            border-bottom: 1px solid var(--gemini-dark-light);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            backdrop-filter: blur(10px);
+            z-index: 10;
+        }
+
+        .model-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .model-badge {
+            padding: 4px 10px;
+            background: var(--gemini-blue);
+            color: white;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .model-badge:hover {
+            background: var(--gemini-blue-light);
+            transform: scale(1.05);
+        }
+
+        .model-stats {
+            font-size: 13px;
+            color: var(--gemini-gray);
+        }
+
+        .model-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--gemini-dark-light);
+            border: none;
+            color: var(--gemini-gray-light);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .action-btn:hover {
+            background: var(--gemini-gray);
+            transform: scale(1.1);
+        }
+
+        .action-btn.active {
+            background: var(--gemini-blue);
+            color: white;
+        }
+
+        /* Область сообщений */
+        .messages-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+            position: relative;
+        }
+
+        .messages-content {
+            max-width: 800px;
+            margin: 0 auto;
+            position: relative;
+            padding-bottom: 20px;
+        }
+
+        /* Welcome screen */
+        .welcome-screen {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .welcome-icon {
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(135deg, var(--gemini-blue) 0%, var(--gemini-green) 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 30px;
+            font-size: 48px;
+            color: white;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .welcome-text h1 {
+            font-size: 32px;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, var(--gemini-blue) 0%, var(--gemini-green) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .welcome-text p {
+            font-size: 16px;
+            color: var(--gemini-gray);
+            margin-bottom: 30px;
+            max-width: 600px;
+            line-height: 1.6;
+        }
+
+        .features {
+            display: flex;
+            gap: 20px;
+            margin-top: 40px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .feature {
+            background: rgba(48, 49, 52, 0.7);
+            padding: 20px;
+            border-radius: 16px;
+            width: 200px;
+            border: 1px solid var(--gemini-dark-light);
+            transition: all 0.3s;
+        }
+
+        .feature:hover {
+            transform: translateY(-5px);
+            border-color: var(--gemini-blue);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .feature-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--gemini-blue);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 15px;
+            color: white;
+        }
+
+        .feature h3 {
+            font-size: 14px;
+            margin-bottom: 8px;
+            color: var(--gemini-gray-light);
+        }
+
+        .feature p {
+            font-size: 12px;
+            color: var(--gemini-gray);
+            line-height: 1.4;
+        }
+
+        /* Сообщения */
+        .message {
+            margin-bottom: 24px;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message-content {
+            display: flex;
+            gap: 16px;
+            max-width: 100%;
+        }
+
+        .message-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 14px;
+            font-weight: 500;
+            transition: transform 0.2s;
+        }
+
+        .message-avatar:hover {
+            transform: scale(1.1);
+        }
+
+        .user .message-avatar {
+            background: var(--gemini-blue);
+            color: white;
+        }
+
+        .ai .message-avatar {
+            background: var(--gemini-green);
+            color: white;
+        }
+
+        .message-text {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .message-text-content {
+            padding: 16px 20px;
+            border-radius: 18px;
+            line-height: 1.6;
+            font-size: 15px;
+            position: relative;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+
+        .user .message-text-content {
+            background: var(--gemini-blue);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .ai .message-text-content {
+            background: var(--gemini-dark-light);
+            color: var(--gemini-gray-light);
+            border: 1px solid var(--gemini-dark-light);
+            border-bottom-left-radius: 4px;
+        }
+
+        .message-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .message:hover .message-actions {
+            opacity: 1;
+        }
+
+        .message-action {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--gemini-dark-light);
+            border: none;
+            color: var(--gemini-gray);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            transition: all 0.2s;
+        }
+
+        .message-action:hover {
+            background: var(--gemini-gray);
+            color: var(--gemini-gray-light);
+            transform: scale(1.1);
+        }
+
+        .message-action.active {
+            background: var(--gemini-blue);
+            color: white;
+        }
+
+        /* Индикатор загрузки */
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            background: var(--gemini-dark-light);
+            border-radius: 18px;
+            width: fit-content;
+            border: 1px solid var(--gemini-dark-light);
+            margin-bottom: 24px;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 4px;
+        }
+
+        .typing-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--gemini-gray);
+            border-radius: 50%;
+            animation: typing 1.4s infinite ease-in-out both;
+        }
+
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes typing {
+            0%, 80%, 100% { transform: scale(0); opacity: 0.5; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+
+        .typing-text {
+            font-size: 14px;
+            color: var(--gemini-gray);
+        }
+
+        /* Панель ввода */
+        .input-container {
+            padding: 20px 24px;
+            background: rgba(32, 33, 36, 0.95);
+            border-top: 1px solid var(--gemini-dark-light);
+            backdrop-filter: blur(10px);
+            position: relative;
+        }
+
+        .input-wrapper {
+            max-width: 800px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .input-box {
+            position: relative;
+        }
+
+        .input-textarea {
+            width: 100%;
+            min-height: 56px;
+            max-height: 200px;
+            padding: 16px 60px 16px 20px;
+            background: var(--gemini-dark-light);
+            border: 1px solid var(--gemini-dark-light);
+            border-radius: 24px;
+            color: var(--gemini-gray-light);
+            font-size: 15px;
+            line-height: 1.5;
+            resize: none;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .input-textarea:focus {
+            border-color: var(--gemini-blue);
+            background: rgba(48, 49, 52, 0.9);
+            box-shadow: 0 0 0 2px rgba(66, 133, 244, 0.2);
+        }
+
+        .input-actions {
+            position: absolute;
+            right: 16px;
+            bottom: 16px;
+            display: flex;
+            gap: 8px;
+        }
+
+        .send-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--gemini-blue);
+            border: none;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .send-btn:hover:not(:disabled) {
+            background: var(--gemini-blue-light);
+            transform: scale(1.05);
+        }
+
+        .send-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .attach-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--gemini-dark-light);
+            border: none;
+            color: var(--gemini-gray);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .attach-btn:hover {
+            background: var(--gemini-gray);
+            color: var(--gemini-gray-light);
+            transform: scale(1.05);
+        }
+
+        /* Кнопки управления */
+        .toggle-sidebar-btn {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            z-index: 100;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--gemini-dark-light);
+            border: none;
+            color: var(--gemini-gray-light);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .toggle-sidebar-btn:hover {
+            background: var(--gemini-gray);
+            transform: scale(1.1);
+        }
+
+        /* Подсказка скролла */
+        .scroll-hint {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            background: var(--gemini-dark-light);
+            border: 1px solid var(--gemini-dark-light);
+            border-radius: 20px;
+            padding: 8px 16px;
+            font-size: 12px;
+            color: var(--gemini-gray);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            animation: bounce 2s infinite;
+            cursor: pointer;
+            z-index: 5;
+            transition: all 0.2s;
+        }
+
+        .scroll-hint:hover {
+            background: var(--gemini-gray);
+            color: var(--gemini-gray-light);
+            transform: scale(1.05);
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+            40% {transform: translateY(-5px);}
+            60% {transform: translateY(-3px);}
+        }
+
+        /* Модальные окна */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal.active {
+            display: flex;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .modal-content {
+            background: var(--gemini-dark);
+            border-radius: 16px;
+            padding: 30px;
+            width: 90%;
+            max-width: 500px;
+            border: 1px solid var(--gemini-dark-light);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 500;
+            color: var(--gemini-gray-light);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--gemini-gray);
+            font-size: 24px;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 4px;
+            transition: all 0.2s;
+        }
+
+        .modal-close:hover {
+            color: var(--gemini-gray-light);
+            background: var(--gemini-dark-light);
+        }
+
+        .modal-body {
+            margin-bottom: 30px;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        /* Стили для мобильных */
+        @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                left: 0;
+                top: 0;
+                height: 100%;
+                transform: translateX(-100%);
+                z-index: 1000;
+                width: 100%;
+                max-width: 320px;
+            }
+            
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            
+            .toggle-sidebar-btn {
+                display: flex;
+            }
+            
+            .model-bar {
+                padding: 12px 16px;
+            }
+            
+            .messages-container {
+                padding: 16px;
+            }
+            
+            .input-container {
+                padding: 16px;
+            }
+            
+            .features {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .feature {
+                width: 100%;
+                max-width: 300px;
+            }
+            
+            .welcome-text h1 {
+                font-size: 24px;
+            }
+            
+            .welcome-icon {
+                width: 80px;
+                height: 80px;
+                font-size: 32px;
+            }
+            
+            .modal-content {
+                width: 95%;
+                padding: 20px;
+            }
+        }
+
+        /* Скроллбар */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--gemini-dark-light);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--gemini-gray);
+        }
+
+        /* Анимации */
+        @keyframes slideIn {
+            from {
+                transform: translateX(-20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 12px 20px;
+            background: var(--gemini-green);
+            color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            transform: translateX(100px);
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 1000;
+            animation: slideIn 0.3s forwards;
+        }
+
+        .notification.error {
+            background: var(--gemini-red);
+        }
+
+        .notification.info {
+            background: var(--gemini-blue);
+        }
+
+        .notification.warning {
+            background: var(--gemini-yellow);
+            color: var(--gemini-dark);
+        }
+    </style>
+</head>
+<body>
+    <!-- Градиентный фон -->
+    <div class="gradient-bg"></div>
+
+    <!-- Кнопка переключения боковой панели -->
+    <button class="toggle-sidebar-btn" id="toggleSidebarBtn">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- Модальное окно настроек -->
+    <div class="modal" id="settingsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Настройки</h2>
+                <button class="modal-close" id="closeSettingsBtn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="input-group" style="margin-bottom: 20px;">
+                    <label style="display: block; margin-bottom: 8px; color: var(--gemini-gray-light);">Модель Gemini</label>
+                    <select id="modelSelect" style="width: 100%; padding: 10px; background: var(--gemini-dark-light); border: 1px solid var(--gemini-dark-light); border-radius: 8px; color: var(--gemini-gray-light);">
+                        <option value="gemini-2.0-flash">Gemini 2.0 Flash (быстрая)</option>
+                        <option value="gemini-1.5-flash">Gemini 1.5 Flash (универсальная)</option>
+                        <option value="gemini-1.5-pro">Gemini 1.5 Pro (продвинутая)</option>
+                    </select>
+                </div>
+                
+                <div class="input-group" style="margin-bottom: 20px;">
+                    <label style="display: block; margin-bottom: 8px; color: var(--gemini-gray-light);">Температура (креативность)</label>
+                    <input type="range" id="temperatureRange" min="0" max="1" step="0.1" value="0.7" style="width: 100%;">
+                    <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--gemini-gray); margin-top: 5px;">
+                        <span>Точный</span>
+                        <span id="temperatureValue">0.7</span>
+                        <span>Креативный</span>
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label style="display: block; margin-bottom: 8px; color: var(--gemini-gray-light);">Тема интерфейса</label>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn btn-primary" id="darkThemeBtn" style="flex: 1;">Темная</button>
+                        <button class="btn btn-secondary" id="lightThemeBtn" style="flex: 1;">Светлая</button>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" id="saveSettingsBtn">Сохранить</button>
+                <button class="btn btn-secondary" id="cancelSettingsBtn">Отмена</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Основной контейнер -->
+    <div class="gemini-container">
+        <!-- Боковая панель -->
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo" id="logoBtn">
+                    <div class="logo-icon">G</div>
+                    <div class="logo-text">Gemini</div>
+                </div>
+            </div>
+
+            <div class="sidebar-content">
+                <button class="new-chat-btn" id="newChatBtn">
+                    <i class="fas fa-plus"></i> Новый чат
+                </button>
+
+                <div class="api-section">
+                    <h3><i class="fas fa-key"></i> API Ключ</h3>
+                    <input type="password" class="api-input" id="apiKey" placeholder="Введите ваш API ключ">
+                    <div style="display: flex; gap: 8px; margin-top: 10px;">
+                        <button class="btn btn-primary" id="saveKeyBtn">Сохранить</button>
+                        <button class="btn btn-danger" id="clearKeyBtn">Очистить</button>
+                    </div>
+                </div>
+
+                <div class="history-section">
+                    <h3>
+                        <span>История чатов</span>
+                        <button class="btn btn-danger" id="clearHistoryBtn" style="font-size: 12px; padding: 4px 8px;">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </h3>
+                    <div class="history-list" id="historyList">
+                        <!-- История будет здесь -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Основная область -->
+        <div class="chat-main">
+            <!-- Панель модели -->
+            <div class="model-bar">
+                <div class="model-info">
+                    <div class="model-badge" id="modelBadge">
+                        <i class="fas fa-bolt"></i>
+                        <span id="modelName">Gemini 2.0 Flash</span>
+                        <i class="fas fa-chevron-down" style="font-size: 10px;"></i>
+                    </div>
+                    <div class="model-stats" id="modelStats">
+                        <i class="fas fa-database"></i> Контекст: 1M токенов
+                    </div>
+                </div>
+                <div class="model-actions">
+                    <button class="action-btn" id="themeBtn" data-tooltip="Темная тема">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                    <button class="action-btn" id="settingsBtn" data-tooltip="Настройки">
+                        <i class="fas fa-cog"></i>
+                    </button>
+                    <button class="action-btn" id="helpBtn" data-tooltip="Справка">
+                        <i class="fas fa-question-circle"></i>
+                    </button>
+                    <button class="action-btn" id="exportBtn" data-tooltip="Экспорт чата">
+                        <i class="fas fa-download"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Область сообщений -->
+            <div class="messages-container" id="messagesContainer">
+                <div class="messages-content" id="messagesContent">
+                    <!-- Welcome screen -->
+                    <div class="welcome-screen" id="welcomeScreen">
+                        <div class="welcome-icon">
+                            <i class="fas fa-robot"></i>
+                        </div>
+                        <div class="welcome-text">
+                            <h1>Добро пожаловать в Gemini!</h1>
+                            <p>Я ваш AI-помощник от Google. Задавайте вопросы, обсуждайте идеи, пишите код или просто поболтайте со мной!</p>
+                        </div>
+                        <div class="features">
+                            <div class="feature">
+                                <div class="feature-icon">
+                                    <i class="fas fa-lightbulb"></i>
+                                </div>
+                                <h3>Креативные идеи</h3>
+                                <p>Помогу с генерацией текстов, идей и творческих решений</p>
+                            </div>
+                            <div class="feature">
+                                <div class="feature-icon">
+                                    <i class="fas fa-code"></i>
+                                </div>
+                                <h3>Программирование</h3>
+                                <p>Пишу, объясняю и отлаживаю код на разных языках</p>
+                            </div>
+                            <div class="feature">
+                                <div class="feature-icon">
+                                    <i class="fas fa-graduation-cap"></i>
+                                </div>
+                                <h3>Обучение</h3>
+                                <p>Объясняю сложные концепции простыми словами</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Подсказка скролла -->
+                <div class="scroll-hint" id="scrollHint" style="display: none;">
+                    <i class="fas fa-arrow-down"></i>
+                    Новые сообщения
+                </div>
+            </div>
+
+            <!-- Панель ввода -->
+            <div class="input-container">
+                <div class="input-wrapper">
+                    <div class="input-box">
+                        <textarea 
+                            class="input-textarea" 
+                            id="messageInput"
+                            placeholder="Напишите сообщение..."
+                            rows="1"
+                        ></textarea>
+                        <div class="input-actions">
+                            <button class="attach-btn" id="attachBtn" data-tooltip="Прикрепить файл">
+                                <i class="fas fa-paperclip"></i>
+                            </button>
+                            <button class="send-btn" id="sendBtn" disabled>
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Состояние приложения
+        const state = {
+            apiKey: localStorage.getItem('gemini_api_key') || '',
+            currentModel: localStorage.getItem('gemini_model') || 'gemini-2.0-flash',
+            temperature: parseFloat(localStorage.getItem('gemini_temperature')) || 0.7,
+            history: JSON.parse(localStorage.getItem('gemini_history') || '[]'),
+            currentChatId: null,
+            isGenerating: false,
+            isSidebarOpen: window.innerWidth > 768,
+            isDarkTheme: localStorage.getItem('gemini_theme') !== 'light',
+            likedMessages: new Set(JSON.parse(localStorage.getItem('gemini_likes') || '[]'))
+        };
+
+        // Элементы DOM
+        const elements = {
+            sidebar: document.getElementById('sidebar'),
+            toggleSidebarBtn: document.getElementById('toggleSidebarBtn'),
+            apiKeyInput: document.getElementById('apiKey'),
+            saveKeyBtn: document.getElementById('saveKeyBtn'),
+            clearKeyBtn: document.getElementById('clearKeyBtn'),
+            newChatBtn: document.getElementById('newChatBtn'),
+            clearHistoryBtn: document.getElementById('clearHistoryBtn'),
+            historyList: document.getElementById('historyList'),
+            messagesContainer: document.getElementById('messagesContainer'),
+            messagesContent: document.getElementById('messagesContent'),
+            welcomeScreen: document.getElementById('welcomeScreen'),
+            messageInput: document.getElementById('messageInput'),
+            sendBtn: document.getElementById('sendBtn'),
+            scrollHint: document.getElementById('scrollHint'),
+            modelBadge: document.getElementById('modelBadge'),
+            modelName: document.getElementById('modelName'),
+            modelStats: document.getElementById('modelStats'),
+            modelSelect: document.getElementById('modelSelect'),
+            temperatureRange: document.getElementById('temperatureRange'),
+            temperatureValue: document.getElementById('temperatureValue'),
+            darkThemeBtn: document.getElementById('darkThemeBtn'),
+            lightThemeBtn: document.getElementById('lightThemeBtn'),
+            settingsModal: document.getElementById('settingsModal'),
+            closeSettingsBtn: document.getElementById('closeSettingsBtn'),
+            saveSettingsBtn: document.getElementById('saveSettingsBtn'),
+            cancelSettingsBtn: document.getElementById('cancelSettingsBtn'),
+            settingsBtn: document.getElementById('settingsBtn'),
+            themeBtn: document.getElementById('themeBtn'),
+            helpBtn: document.getElementById('helpBtn'),
+            exportBtn: document.getElementById('exportBtn'),
+            attachBtn: document.getElementById('attachBtn'),
+            logoBtn: document.getElementById('logoBtn')
+        };
+
+        // Инициализация
+        function init() {
+            // Заполняем поля из состояния
+            elements.apiKeyInput.value = state.apiKey;
+            elements.modelSelect.value = state.currentModel;
+            elements.temperatureRange.value = state.temperature;
+            elements.temperatureValue.textContent = state.temperature.toFixed(1);
+            
+            // Применяем тему
+            applyTheme();
+            
+            // Загружаем историю
+            loadHistory();
+            
+            // Загружаем последний чат если есть
+            if (state.history.length > 0) {
+                state.currentChatId = state.history[0].id;
+                loadChat(state.currentChatId);
+            }
+            
+            // Настройка textarea
+            setupTextarea();
+            
+            // Настройка слушателей событий
+            setupEventListeners();
+            
+            // Фокус на поле ввода
+            elements.messageInput.focus();
+        }
+
+        // Настройка textarea
+        function setupTextarea() {
+            elements.messageInput.addEventListener('input', function() {
+                autoResizeTextarea(this);
+                updateSendButton();
+            });
+            
+            elements.messageInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+        }
+
+        // Настройка всех слушателей событий
+        function setupEventListeners() {
+            // Управление боковой панелью
+            elements.toggleSidebarBtn.addEventListener('click', toggleSidebar);
+            elements.logoBtn.addEventListener('click', toggleSidebar);
+            
+            // API ключ
+            elements.saveKeyBtn.addEventListener('click', saveApiKey);
+            elements.clearKeyBtn.addEventListener('click', clearApiKey);
+            
+            // Чат
+            elements.newChatBtn.addEventListener('click', createNewChat);
+            elements.clearHistoryBtn.addEventListener('click', clearHistory);
+            elements.sendBtn.addEventListener('click', sendMessage);
+            
+            // Скролл
+            elements.messagesContainer.addEventListener('scroll', handleScroll);
+            elements.scrollHint.addEventListener('click', scrollToBottom);
+            
+            // Настройки
+            elements.modelBadge.addEventListener('click', openSettings);
+            elements.settingsBtn.addEventListener('click', openSettings);
+            elements.closeSettingsBtn.addEventListener('click', closeSettings);
+            elements.cancelSettingsBtn.addEventListener('click', closeSettings);
+            elements.saveSettingsBtn.addEventListener('click', saveSettings);
+            
+            // Температура
+            elements.temperatureRange.addEventListener('input', (e) => {
+                elements.temperatureValue.textContent = e.target.value;
+            });
+            
+            // Тема
+            elements.themeBtn.addEventListener('click', toggleTheme);
+            elements.darkThemeBtn.addEventListener('click', () => setTheme(true));
+            elements.lightThemeBtn.addEventListener('click', () => setTheme(false));
+            
+            // Другие кнопки
+            elements.helpBtn.addEventListener('click', showHelp);
+            elements.exportBtn.addEventListener('click', exportChat);
+            elements.attachBtn.addEventListener('click', attachFile);
+            
+            // Модальное окно
+            elements.settingsModal.addEventListener('click', (e) => {
+                if (e.target === elements.settingsModal) {
+                    closeSettings();
+                }
+            });
+            
+            // Ресайз окна
+            window.addEventListener('resize', () => {
+                state.isSidebarOpen = window.innerWidth > 768;
+                updateSidebar();
+            });
+        }
+
+        // Управление боковой панелью
+        function toggleSidebar() {
+            state.isSidebarOpen = !state.isSidebarOpen;
+            updateSidebar();
+        }
+
+        function updateSidebar() {
+            if (state.isSidebarOpen) {
+                elements.sidebar.classList.add('active');
+                elements.toggleSidebarBtn.innerHTML = '<i class="fas fa-times"></i>';
+            } else {
+                elements.sidebar.classList.remove('active');
+                elements.toggleSidebarBtn.innerHTML = '<i class="fas fa-bars"></i>';
+            }
+        }
+
+        // Авторазмер textarea
+        function autoResizeTextarea(textarea) {
+            textarea.style.height = 'auto';
+            textarea.style.height = Math.min(textarea.scrollHeight, 200) + 'px';
+        }
+
+        // Обновление кнопки отправки
+        function updateSendButton() {
+            const hasText = elements.messageInput.value.trim().length > 0;
+            const hasApiKey = state.apiKey.length > 0;
+            
+            elements.sendBtn.disabled = !hasText || !hasApiKey || state.isGenerating;
+        }
+
+        // Сохранение API ключа
+        function saveApiKey() {
+            const apiKey = elements.apiKeyInput.value.trim();
+            
+            if (!apiKey) {
+                showNotification('Введите API ключ', 'error');
+                return;
+            }
+            
+            if (!apiKey.startsWith('AIza')) {
+                showNotification('API ключ должен начинаться с AIza', 'error');
+                return;
+            }
+            
+            state.apiKey = apiKey;
+            localStorage.setItem('gemini_api_key', apiKey);
+            showNotification('API ключ сохранен');
+            updateSendButton();
+        }
+
+        // Очистка API ключа
+        function clearApiKey() {
+            if (confirm('Удалить API ключ? Это не удалит историю чатов.')) {
+                state.apiKey = '';
+                localStorage.removeItem('gemini_api_key');
+                elements.apiKeyInput.value = '';
+                showNotification('API ключ удален');
+                updateSendButton();
+            }
+        }
+
+        // Создание нового чата
+        function createNewChat() {
+            const chatId = 'chat_' + Date.now();
+            const chat = {
+                id: chatId,
+                title: 'Новый чат',
+                messages: [],
+                createdAt: new Date().toISOString()
+            };
+            
+            state.history.unshift(chat);
+            state.currentChatId = chatId;
+            
+            saveHistory();
+            loadHistory();
+            clearMessages();
+            showWelcomeScreen(false);
+            
+            // Закрываем сайдбар на мобильных
+            if (window.innerWidth <= 768) {
+                state.isSidebarOpen = false;
+                updateSidebar();
+            }
+            
+            elements.messageInput.focus();
+            showNotification('Создан новый чат');
+            
+            return chatId;
+        }
+
+        // Удаление чата из истории
+        function deleteChat(chatId, event) {
+            event.stopPropagation();
+            
+            if (confirm('Удалить этот чат?')) {
+                const index = state.history.findIndex(c => c.id === chatId);
+                if (index > -1) {
+                    state.history.splice(index, 1);
+                    saveHistory();
+                    loadHistory();
+                    
+                    if (state.currentChatId === chatId) {
+                        if (state.history.length > 0) {
+                            state.currentChatId = state.history[0].id;
+                            loadChat(state.currentChatId);
+                        } else {
+                            state.currentChatId = null;
+                            clearMessages();
+                            showWelcomeScreen(true);
+                        }
+                    }
+                    
+                    showNotification('Чат удален');
+                }
+            }
+        }
+
+        // Очистка всей истории
+        function clearHistory() {
+            if (state.history.length === 0) {
+                showNotification('История уже пуста', 'info');
+                return;
+            }
+            
+            if (confirm('Очистить всю историю чатов?')) {
+                state.history = [];
+                state.currentChatId = null;
+                localStorage.setItem('gemini_history', JSON.stringify(state.history));
+                loadHistory();
+                clearMessages();
+                showWelcomeScreen(true);
+                showNotification('История очищена');
+            }
+        }
+
+        // Сохранение истории
+        function saveHistory() {
+            state.history = state.history.slice(0, 50);
+            localStorage.setItem('gemini_history', JSON.stringify(state.history));
+        }
+
+        // Загрузка истории
+        function loadHistory() {
+            elements.historyList.innerHTML = '';
+            
+            if (state.history.length === 0) {
+                elements.historyList.innerHTML = `
+                    <div style="text-align: center; padding: 20px; color: var(--gemini-gray); font-size: 13px;">
+                        <i class="fas fa-history" style="font-size: 24px; margin-bottom: 10px; opacity: 0.5;"></i>
+                        <div>Нет истории чатов</div>
+                    </div>
+                `;
+                return;
+            }
+            
+            state.history.forEach(chat => {
+                const item = document.createElement('div');
+                item.className = `history-item ${chat.id === state.currentChatId ? 'active' : ''}`;
+                item.innerHTML = `
+                    <div style="font-weight: 500; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 30px;">
+                        ${chat.title}
+                    </div>
+                    <div style="font-size: 11px; color: var(--gemini-gray);">
+                        ${getChatPreview(chat)}
+                    </div>
+                    <button class="history-item-delete">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                `;
+                
+                // Клик по чату
+                item.addEventListener('click', () => {
+                    state.currentChatId = chat.id;
+                    loadChat(chat.id);
+                    loadHistory();
+                    
+                    // Закрываем сайдбар на мобильных
+                    if (window.innerWidth <= 768) {
+                        state.isSidebarOpen = false;
+                        updateSidebar();
+                    }
+                });
+                
+                // Кнопка удаления
+                const deleteBtn = item.querySelector('.history-item-delete');
+                deleteBtn.addEventListener('click', (e) => deleteChat(chat.id, e));
+                
+                elements.historyList.appendChild(item);
+            });
+        }
+
+        // Получение превью чата
+        function getChatPreview(chat) {
+            if (chat.messages.length === 0) return 'Пустой чат';
+            
+            const lastMessage = chat.messages[chat.messages.length - 1];
+            const text = lastMessage.content;
+            return text.length > 40 ? text.substring(0, 40) + '...' : text;
+        }
+
+        // Загрузка чата
+        function loadChat(chatId) {
+            const chat = state.history.find(c => c.id === chatId);
+            if (!chat) return;
+            
+            clearMessages();
+            showWelcomeScreen(false);
+            
+            chat.messages.forEach((msg, index) => {
+                addMessage(msg.content, msg.role, msg.id || `msg_${index}`);
+            });
+            
+            updateChatTitle(chat);
+            scrollToBottom();
+        }
+
+        // Обновление заголовка чата
+        function updateChatTitle(chat) {
+            if (chat.messages.length > 0 && chat.title === 'Новый чат') {
+                const firstMessage = chat.messages[0].content;
+                chat.title = firstMessage.length > 30 
+                    ? firstMessage.substring(0, 30) + '...'
+                    : firstMessage;
+                saveHistory();
+                loadHistory();
+            }
+        }
+
+        // Показать/скрыть welcome screen
+        function showWelcomeScreen(show) {
+            elements.welcomeScreen.style.display = show ? 'flex' : 'none';
+        }
+
+        // Очистка сообщений
+        function clearMessages() {
+            const messages = elements.messagesContent.querySelectorAll('.message, .typing-indicator');
+            messages.forEach(msg => msg.remove());
+        }
+
+        // Добавление сообщения
+        function addMessage(content, role = 'user', messageId = null) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${role}`;
+            if (messageId) {
+                messageDiv.dataset.messageId = messageId;
+            }
+            
+            const avatar = role === 'user' ? 'В' : 'G';
+            const avatarBg = role === 'user' ? 'var(--gemini-blue)' : 'var(--gemini-green)';
+            const isLiked = messageId && state.likedMessages.has(messageId);
+            
+            messageDiv.innerHTML = `
+                <div class="message-content">
+                    <div class="message-avatar" style="background: ${avatarBg}">${avatar}</div>
+                    <div class="message-text">
+                        <div class="message-text-content">${formatMessage(content)}</div>
+                        <div class="message-actions">
+                            <button class="message-action ${isLiked ? 'active' : ''}" data-action="like">
+                                <i class="fas fa-thumbs-up"></i>
+                            </button>
+                            <button class="message-action" data-action="copy">
+                                <i class="fas fa-copy"></i>
+                            </button>
+                            <button class="message-action" data-action="share">
+                                <i class="fas fa-share"></i>
+                            </button>
+                            ${role === 'ai' ? `<button class="message-action" data-action="regenerate">
+                                <i class="fas fa-redo"></i>
+                            </button>` : ''}
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // Добавляем обработчики для кнопок действий
+            const likeBtn = messageDiv.querySelector('[data-action="like"]');
+            likeBtn.addEventListener('click', () => toggleLike(messageId));
+            
+            const copyBtn = messageDiv.querySelector('[data-action="copy"]');
+            copyBtn.addEventListener('click', () => {
+                navigator.clipboard.writeText(content);
+                showNotification('Сообщение скопировано');
+            });
+            
+            const shareBtn = messageDiv.querySelector('[data-action="share"]');
+            shareBtn.addEventListener('click', () => shareMessage(content));
+            
+            const regenerateBtn = messageDiv.querySelector('[data-action="regenerate"]');
+            if (regenerateBtn) {
+                regenerateBtn.addEventListener('click', () => regenerateResponse(messageDiv));
+            }
+            
+            elements.messagesContent.appendChild(messageDiv);
+            
+            // Прокручиваем к новому сообщению
+            setTimeout(() => {
+                messageDiv.scrollIntoView({ behavior: 'smooth', block: 'end' });
+            }, 100);
+        }
+
+        // Форматирование сообщения
+        function formatMessage(text) {
+            return text
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                .replace(/`(.*?)`/g, '<code style="background: rgba(255,255,255,0.1); padding: 2px 6px; border-radius: 4px; font-family: monospace;">$1</code>')
+                .replace(/\n/g, '<br>')
+                .replace(/\[(.*?)\]\((.*?)\)/g, '<a href="$2" target="_blank" style="color: var(--gemini-blue); text-decoration: none;">$1</a>');
+        }
+
+        // Лайк/дизлайк сообщения
+        function toggleLike(messageId) {
+            if (!messageId) return;
+            
+            if (state.likedMessages.has(messageId)) {
+                state.likedMessages.delete(messageId);
+            } else {
+                state.likedMessages.add(messageId);
+            }
+            
+            // Сохраняем лайки
+            localStorage.setItem('gemini_likes', JSON.stringify([...state.likedMessages]));
+            
+            // Обновляем кнопку
+            const messageDiv = document.querySelector(`[data-message-id="${messageId}"]`);
+            if (messageDiv) {
+                const likeBtn = messageDiv.querySelector('[data-action="like"]');
+                likeBtn.classList.toggle('active');
+                
+                showNotification(state.likedMessages.has(messageId) ? 'Добавлено в избранное' : 'Удалено из избранного');
+            }
+        }
+
+        // Поделиться сообщением
+        function shareMessage(content) {
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Сообщение от Gemini',
+                    text: content.substring(0, 100) + '...',
+                    url: window.location.href
+                });
+            } else {
+                navigator.clipboard.writeText(content);
+                showNotification('Сообщение скопировано для отправки');
+            }
+        }
+
+        // Регенерация ответа
+        function regenerateResponse(messageDiv) {
+            const messageId = messageDiv.dataset.messageId;
+            const chat = state.history.find(c => c.id === state.currentChatId);
+            
+            if (!chat) return;
+            
+            // Находим индекс сообщения
+            const messageIndex = chat.messages.findIndex(m => m.id === messageId);
+            if (messageIndex === -1 || messageIndex === 0) return;
+            
+            // Удаляем все сообщения после этого
+            const previousMessage = chat.messages[messageIndex - 1];
+            if (previousMessage.role !== 'user') return;
+            
+            // Удаляем сообщения
+            chat.messages = chat.messages.slice(0, messageIndex);
+            saveHistory();
+            
+            // Обновляем чат
+            loadChat(state.currentChatId);
+            
+            // Отправляем запрос снова
+            elements.messageInput.value = previousMessage.content;
+            sendMessage();
+        }
+
+        // Показать индикатор набора
+        function showTypingIndicator() {
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'typing-indicator';
+            typingDiv.id = 'typingIndicator';
+            typingDiv.innerHTML = `
+                <div class="message-avatar" style="background: var(--gemini-green)">G</div>
+                <div class="typing-dots">
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                </div>
+                <div class="typing-text">Gemini печатает...</div>
+            `;
+            
+            elements.messagesContent.appendChild(typingDiv);
+            scrollToBottom();
+        }
+
+        // Скрыть индикатор набора
+        function hideTypingIndicator() {
+            const typing = document.getElementById('typingIndicator');
+            if (typing) typing.remove();
+        }
+
+        // Уведомления
+        function showNotification(message, type = 'success') {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // Обработка скролла
+        let lastScrollTop = 0;
+        let isAtBottom = true;
+
+        function handleScroll() {
+            const container = elements.messagesContainer;
+            const scrollTop = container.scrollTop;
+            const scrollHeight = container.scrollHeight;
+            const clientHeight = container.clientHeight;
+            
+            isAtBottom = scrollHeight - scrollTop - clientHeight < 100;
+            
+            if (!isAtBottom && scrollTop > lastScrollTop) {
+                elements.scrollHint.style.display = 'flex';
+            } else {
+                elements.scrollHint.style.display = 'none';
+            }
+            
+            lastScrollTop = scrollTop;
+        }
+
+        // Прокрутка к последнему сообщению
+        function scrollToBottom() {
+            elements.messagesContainer.scrollTop = elements.messagesContainer.scrollHeight;
+            elements.scrollHint.style.display = 'none';
+        }
+
+        // Отправка сообщения
+        async function sendMessage() {
+            const message = elements.messageInput.value.trim();
+            
+            if (!message || !state.apiKey || state.isGenerating) return;
+            
+            // Создаем новый чат если нет активного
+            if (!state.currentChatId) {
+                state.currentChatId = createNewChat();
+            }
+            
+            const chat = state.history.find(c => c.id === state.currentChatId);
+            if (!chat) return;
+            
+            // ID сообщения
+            const messageId = `msg_${Date.now()}`;
+            
+            // Добавляем сообщение пользователя
+            addMessage(message, 'user', messageId);
+            chat.messages.push({
+                id: messageId,
+                content: message,
+                role: 'user',
+                timestamp: new Date().toISOString()
+            });
+            
+            // Очищаем поле ввода
+            elements.messageInput.value = '';
+            autoResizeTextarea(elements.messageInput);
+            updateSendButton();
+            
+            // Показываем индикатор набора
+            showTypingIndicator();
+            
+            state.isGenerating = true;
+            updateSendButton();
+            
+            try {
+                const response = await callGeminiAPI(message, chat);
+                hideTypingIndicator();
+                
+                const responseId = `msg_${Date.now()}_ai`;
+                addMessage(response, 'ai', responseId);
+                
+                chat.messages.push({
+                    id: responseId,
+                    content: response,
+                    role: 'ai',
+                    timestamp: new Date().toISOString()
+                });
+                
+                saveHistory();
+                updateChatTitle(chat);
+                
+            } catch (error) {
+                console.error('Ошибка:', error);
+                hideTypingIndicator();
+                addMessage(`Ошибка: ${error.message || 'Не удалось получить ответ'}`, 'ai');
+                showNotification('Ошибка при получении ответа', 'error');
+            } finally {
+                state.isGenerating = false;
+                updateSendButton();
+                elements.messageInput.focus();
+            }
+        }
+
+        // Вызов Gemini API
+        async function callGeminiAPI(message, chat) {
+            // Берем последние 10 сообщений для контекста
+            const recentMessages = chat.messages.slice(-10);
+            
+            // Формируем промпт с историей
+            let prompt = recentMessages.map(msg => msg.content).join('\n\n');
+            prompt += '\n\n' + message;
+            
+            return await fetchGeminiAPI(prompt);
+        }
+
+        // Запрос к Gemini API
+        async function fetchGeminiAPI(prompt) {
+            const apiKey = state.apiKey;
+            const model = state.currentModel;
+            
+            try {
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        contents: [{
+                            parts: [{
+                                text: prompt
+                            }]
+                        }],
+                        generationConfig: {
+                            temperature: state.temperature,
+                            topK: 40,
+                            topP: 0.95,
+                            maxOutputTokens: 2048,
+                        }
+                    })
+                });
+                
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.error?.message || 'Ошибка API');
+                }
+                
+                const data = await response.json();
+                const responseText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                
+                if (!responseText) {
+                    throw new Error('Пустой ответ от API');
+                }
+                
+                return cleanResponse(responseText);
+                
+            } catch (error) {
+                // Пробуем через прокси если прямой вызов не работает
+                return await fetchGeminiAPIViaProxy(prompt);
+            }
+        }
+
+        // Через прокси
+        async function fetchGeminiAPIViaProxy(prompt) {
+            const apiKey = state.apiKey;
+            const model = state.currentModel;
+            
+            const proxyUrl = 'https://corsproxy.io/?';
+            const url = `${proxyUrl}https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+            
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    contents: [{
+                        parts: [{
+                            text: prompt
+                        }]
+                    }],
+                    generationConfig: {
+                        temperature: state.temperature,
+                        maxOutputTokens: 2048,
+                    }
+                })
+            });
+            
+            if (!response.ok) {
+                throw new Error('Ошибка сети. Проверьте API ключ.');
+            }
+            
+            const data = await response.json();
+            const responseText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+            
+            if (!responseText) {
+                throw new Error('Пустой ответ от API');
+            }
+            
+            return cleanResponse(responseText);
+        }
+
+        // Очистка ответа
+        function cleanResponse(text) {
+            return text
+                .replace(/^(Ассистент|AI|Bot|Ответ|Assistant|Gemini):\s*/i, '')
+                .trim();
+        }
+
+        // Настройки
+        function openSettings() {
+            elements.settingsModal.classList.add('active');
+        }
+
+        function closeSettings() {
+            elements.settingsModal.classList.remove('active');
+        }
+
+        function saveSettings() {
+            state.currentModel = elements.modelSelect.value;
+            state.temperature = parseFloat(elements.temperatureRange.value);
+            
+            localStorage.setItem('gemini_model', state.currentModel);
+            localStorage.setItem('gemini_temperature', state.temperature);
+            
+            // Обновляем UI
+            updateModelInfo();
+            closeSettings();
+            showNotification('Настройки сохранены');
+        }
+
+        function updateModelInfo() {
+            const modelNames = {
+                'gemini-2.0-flash': 'Gemini 2.0 Flash',
+                'gemini-1.5-flash': 'Gemini 1.5 Flash',
+                'gemini-1.5-pro': 'Gemini 1.5 Pro'
+            };
+            
+            const modelStats = {
+                'gemini-2.0-flash': 'Контекст: 1M токенов • Быстрая',
+                'gemini-1.5-flash': 'Контекст: 1M токенов • Универсальная',
+                'gemini-1.5-pro': 'Контекст: 2M токенов • Продвинутая'
+            };
+            
+            elements.modelName.textContent = modelNames[state.currentModel] || 'Gemini 2.0 Flash';
+            elements.modelStats.innerHTML = `<i class="fas fa-database"></i> ${modelStats[state.currentModel] || modelStats['gemini-2.0-flash']}`;
+        }
+
+        // Управление темой
+        function toggleTheme() {
+            state.isDarkTheme = !state.isDarkTheme;
+            applyTheme();
+            localStorage.setItem('gemini_theme', state.isDarkTheme ? 'dark' : 'light');
+            showNotification(`Тема изменена: ${state.isDarkTheme ? 'Темная' : 'Светлая'}`);
+        }
+
+        function setTheme(isDark) {
+            state.isDarkTheme = isDark;
+            applyTheme();
+            localStorage.setItem('gemini_theme', isDark ? 'dark' : 'light');
+            showNotification(`Тема изменена: ${isDark ? 'Темная' : 'Светлая'}`);
+        }
+
+        function applyTheme() {
+            if (state.isDarkTheme) {
+                document.body.style.setProperty('--gemini-dark', '#202124');
+                document.body.style.setProperty('--gemini-dark-light', '#303134');
+                document.body.style.setProperty('--gemini-gray-light', '#e8eaed');
+                elements.themeBtn.innerHTML = '<i class="fas fa-moon"></i>';
+            } else {
+                document.body.style.setProperty('--gemini-dark', '#ffffff');
+                document.body.style.setProperty('--gemini-dark-light', '#f8f9fa');
+                document.body.style.setProperty('--gemini-gray-light', '#5f6368');
+                elements.themeBtn.innerHTML = '<i class="fas fa-sun"></i>';
+            }
+        }
+
+        // Другие функции
+        function showHelp() {
+            showNotification('Для работы требуется API ключ Gemini. Получите его на https://aistudio.google.com/app/apikey', 'info');
+        }
+
+        function exportChat() {
+            const chat = state.history.find(c => c.id === state.currentChatId);
+            if (!chat || chat.messages.length === 0) {
+                showNotification('Нет чата для экспорта', 'warning');
+                return;
+            }
+            
+            const content = chat.messages.map(msg => 
+                `${msg.role === 'user' ? 'Вы' : 'Gemini'}: ${msg.content}`
+            ).join('\n\n');
+            
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `gemini-chat-${new Date().toISOString().slice(0, 10)}.txt`;
+            a.click();
+            URL.revokeObjectURL(url);
+            
+            showNotification('Чат экспортирован');
+        }
+
+        function attachFile() {
+            showNotification('Загрузка файлов скоро будет доступна', 'info');
+        }
+
+        // Инициализация при загрузке
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
